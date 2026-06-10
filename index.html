@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday, My Love! ❤️</title>
+    <style>
+        /* CSS RESET & VARIABLES */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        :root {
+            --bg-color: #0f0c1b;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --accent-color: #ff6b8b;
+            --text-color: #ffffff;
+            --text-muted: #dcdde1;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+            background-image: radial-gradient(circle at center, #2c1a32 0%, #0f0c1b 100%);
+            min-height: 100vh;
+        }
+
+        /* ENTER OVERLAY (Bypasses Autoplay Block) */
+        #enter-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0f0c1b;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.8s ease;
+        }
+        #enter-overlay h2 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: var(--accent-color);
+            text-shadow: 0 0 10px rgba(255,107,139,0.5);
+            animation: pulse 2s infinite;
+        }
+
+        /* BUTTONS STYLING */
+        .btn-primary {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            background: linear-gradient(45deg, #ff6b8b, #ff8e53);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 107, 139, 0.4);
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: inline-block;
+            margin-top: 20px;
+        }
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 7px 20px rgba(255, 107, 139, 0.6);
+        }
+
+        /* PAGE MANAGEMENT SYSTEM */
+        .page {
+            display: none; /* Controlled by JavaScript */
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 60px 20px;
+            min-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+        
+        /* Show page when active class is added */
+        .page.active {
+            display: flex;
+            animation: fadeIn 1s ease forwards;
+        }
+
+        /* PAGE 1: BIRTHDAY WISH CARD */
+        .main-title {
+            font-size: 3.8rem;
+            background: linear-gradient(45deg, #ff6b8b, #ff8e53);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+        }
+        .subtitle {
+            font-size: 1.4rem;
+            color: var(--text-muted);
+            font-style: italic;
+            margin-bottom: 30px;
+        }
+
+        /* PAGE 2: PERSONAL WRITING LETTER */
+        .message-box {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            backdrop-filter: blur(5px);
+            margin-bottom: 30px;
+        }
+        .message-box p {
+            font-size: 1.25rem;
+            line-height: 1.9;
+            margin-bottom: 25px;
+            color: var(--text-muted);
+        }
+        .message-box p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* PAGE 3: MEMORIES GALLERY */
+        .gallery-title {
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            color: var(--accent-color);
+            text-shadow: 0 0 10px rgba(255,107,139,0.3);
+        }
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 15px;
+            width: 100%;
+            max-width: 900px;
+        }
+        .gallery-item {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            aspect-ratio: 3/4;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            border: 2px solid rgba(255,255,255,0.05);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+            cursor: pointer;
+        }
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        .gallery-item:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-color);
+        }
+        .gallery-item:hover img {
+            transform: scale(1.05);
+        }
+
+        /* FLOATING MUSIC CONTROLS */
+        .music-control {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 10px 20px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid rgba(255,255,255,0.1);
+            z-index: 100;
+        }
+        .music-btn {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        /* LIGHTBOX MODAL FOR IMAGES */
+        .lightbox {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            padding: 20px;
+        }
+        .lightbox img {
+            max-width: 100%;
+            max-height: 90vh;
+            border-radius: 10px;
+        }
+
+        /* FOOTER */
+        footer {
+            width: 100%;
+            text-align: center;
+            margin-top: 40px;
+            color: rgba(255,255,255,0.2);
+            font-size: 0.85rem;
+        }
+
+        /* ANIMATIONS */
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.03); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.8; }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* RESPONSIVENESS */
+        @media (max-width: 768px) {
+            .main-title { font-size: 2.5rem; }
+            .message-box { padding: 25px; }
+            .message-box p { font-size: 1.1rem; }
+            .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- BACKGROUND AUDIO -->
+    <audio id="bg-music" loop>
+        <source src="kota ini tak sama tanpamu.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+
+    <!-- STEP 0: ENTRY ACCESS GATE -->
+    <div id="enter-overlay">
+        <h2>Something special for you... ✨</h2>
+        <button class="btn-primary" onclick="startWebsite()">Click to Open ❤️</button>
+    </div>
+
+
+    <!-- ================= PAGE 1: HAPPY BIRTHDAY WISH ================= -->
+    <div class="page" id="page-1">
+        <h1 class="main-title">Happy Birthday, Cinta! 🎂</h1>
+        <p class="subtitle">For my beautiful girlfriend</p>
+        <button class="btn-primary" onclick="navigateToPage(2)">Read My Letter ✉️</button>
+    </div>
+
+
+    <!-- ================= PAGE 2: THE PERSONAL WRITING ================= -->
+    <div class="page" id="page-2">
+        <div class="message-box">
+            <!-- Edit or replace this text anytime later! -->
+            <p>
+                "Happy birthday cintaaa! Maaf saya tak dapat nak bagi benda special untuk birthday awak. But I hope this can show you how much I love you. So firstly, saya nak cakap yang saya sangat berterima kasih sebab awak selalu ada dengan saya. Awak selalu ada untuk happykan saya, teman saya time saya susah, dengar semua cerita dari saya walaupun kadang kacip sangat. Saya bersyukur sangat ada awak dalam hidup saya. Falling in love with you is the best things that ever happen in my life, and if i ever get the chance to choose, I will always choose this life with you."
+            </p>
+            <p>
+                "Ingat tak second time kita keluar tu? Walaupun kita time tu still tak rapat sangat but that is one of my favorite memories with you. Saya ingat lagi saya jumpa trend lagu kota ini tak sama tanpamu kat tiktok and saya kata saya nak buat dengan awak. And now that song dah jadi our song. Everytime I listen to that song, it always remind me about how we met and how happy am I to get you. Walaupun kita tak la lama sangat but I hope we can stay together forever because that is the future im waiting for."
+            </p>
+            <p>
+                "Im wishing you a happy birthday. Semoga dipanjangkan umur, sihat selalu. I hope you get everythings that you ever wish for. I love you so much cinta! ❤️"
+            </p>
+        </div>
+        <button class="btn-primary" onclick="navigateToPage(3)">See Our Memories 📸</button>
+    </div>
+
+
+    <!-- ================= PAGE 3: THE MEMORIES GALLERY ================= -->
+    <div class="page" id="page-3">
+        <h2 class="gallery-title">Memories With You 🎞️</h2>
+        
+        <div class="gallery-grid">
+            <div class="gallery-item" onclick="openLightbox(this)">
+                <img src="WhatsApp Image 2026-06-11 at 3.34.08 AM.jpeg" alt="Memory 1">
+            </div>
+            <div class="gallery-item" onclick="openLightbox(this)">
+                <img src="WhatsApp Image 2026-06-11 at 3.34.08 AM (1).jpeg" alt="Memory 2">
+            </div>
+            <div class="gallery-item" onclick="openLightbox(this)">
+                <img src="WhatsApp Image 2026-06-11 at 3.34.09 AM.jpeg" alt="Memory 3">
+            </div>
+            <div class="gallery-item" onclick="openLightbox(this)">
+                <img src="WhatsApp Image 2026-06-11 at 3.34.09 AM (1).jpeg" alt="Memory 4">
+            </div>
+            <div class="gallery-item" onclick="openLightbox(this)">
+                <img src="WhatsApp Image 2026-06-11 at 3.34.09 AM (2).jpeg" alt="Memory 5">
+            </div>
+            <div class="gallery-item" onclick="openLightbox(this)">
+                <img src="WhatsApp Image 2026-06-11 at 3.34.09 AM (3).jpeg" alt="Memory 6">
+            </div>
+            <div class="gallery-item" onclick="openLightbox(this)">
+                <img src="WhatsApp Image 2026-06-11 at 3.34.10 AM.jpeg" alt="Memory 7">
+            </div>
+            <div class="gallery-item" onclick="openLightbox(this)">
+                <img src="WhatsApp Image 2026-06-11 at 3.34.10 AM (1).jpeg" alt="Memory 8">
+            </div>
+        </div>
+
+        <footer>
+            <p>I LOVE YOU ♡</p>
+        </footer>
+    </div>
+
+
+    <!-- FLOATING MUSIC PLAYER CONTROLS -->
+    <div class="music-control" style="display: none;" id="audio-player-tag">
+        <span>🎵 "Kota Ini Tak Sama Tanpamu"</span>
+        <button class="music-btn" id="mute-btn" onclick="toggleMusic()">Pause</button>
+    </div>
+
+    <!-- LIGHTBOX MODAL FOR EXPANDING IMAGES -->
+    <div id="lightboxModal" class="lightbox" onclick="closeLightbox()">
+        <img id="lightboxImg" src="" alt="Expanded Memory">
+    </div>
+
+    <!-- JAVASCRIPT ENGINE FOR PAGE NAVIGATION & AUDIO -->
+    <script>
+        const music = document.getElementById('bg-music');
+        const muteBtn = document.getElementById('mute-btn');
+
+        // Activates the initial view and boots up music player
+        function startWebsite() {
+            document.getElementById('enter-overlay').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('enter-overlay').style.display = 'none';
+                document.getElementById('audio-player-tag').style.display = 'flex';
+                
+                // Show Page 1 instantly
+                navigateToPage(1);
+
+                // Play music smoothly
+                music.play().catch(error => console.log("Autoplay blocked: ", error));
+            }, 800);
+        }
+
+        // Logic routing to handle switching between pages smoothly
+        function navigateToPage(pageNumber) {
+            // Hide all current active pages
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(p => p.classList.remove('active'));
+
+            // Force scroll up to top so transition isn't awkward
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Activate chosen page target
+            document.getElementById(`page-${pageNumber}`).classList.add('active');
+        }
+
+        // Play/Pause Control toggle
+        function toggleMusic() {
+            if (music.paused) {
+                music.play();
+                muteBtn.innerText = "Pause";
+            } else {
+                music.pause();
+                muteBtn.innerText = "Play";
+            }
+        }
+
+        // Lightbox image maximization logic
+        function openLightbox(element) {
+            const imgSrc = element.querySelector('img').src;
+            document.getElementById('lightboxImg').src = imgSrc;
+            document.getElementById('lightboxModal').style.display = 'flex';
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightboxModal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
